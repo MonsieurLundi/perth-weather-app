@@ -22,7 +22,13 @@ const WMO = {
   99: { label: 'Thunderstorm', sunny: false },
 };
 
+const LOCATIONS = {
+  perth: { label: 'Perth, Western Australia', lat: -31.9523, lon: 115.8613, timezone: 'Australia/Perth' },
+  iisalmi: { label: 'Iisalmi, Finland', lat: 63.5561, lon: 27.1908, timezone: 'Europe/Helsinki' },
+};
+
 const state = {
+  location: 'perth',
   unit: 'C',
   weather: null,
   loadError: false,
@@ -36,18 +42,22 @@ function fmt(celsius) {
 }
 
 async function fetchWeather() {
+  const loc = LOCATIONS[state.location];
+  const fetchedFor = state.location;
   try {
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=-31.9523&longitude=115.8613'
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}`
       + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,uv_index'
       + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max'
-      + '&timezone=Australia%2FPerth&forecast_days=5';
+      + `&timezone=${encodeURIComponent(loc.timezone)}&forecast_days=5`;
     const res = await fetch(url);
     if (!res.ok) throw new Error('bad response');
     const data = await res.json();
+    if (fetchedFor !== state.location) return; // location changed while in flight
     state.weather = data;
     state.loadError = false;
     state.lastFetched = new Date();
   } catch (e) {
+    if (fetchedFor !== state.location) return;
     state.loadError = true;
   }
   render();
@@ -55,16 +65,17 @@ async function fetchWeather() {
 
 function renderClock() {
   const now = new Date();
-  const perth = new Date(now.toLocaleString('en-US', { timeZone: 'Australia/Perth' }));
+  const tz = LOCATIONS[state.location].timezone;
+  const local = new Date(now.toLocaleString('en-US', { timeZone: tz }));
   document.getElementById('timeStr').textContent =
-    perth.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', hour12: true });
+    local.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', hour12: true });
   document.getElementById('dateStr').textContent =
-    perth.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
+    local.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 function setIcon(sunnyEl, cloudyEl, isSunny) {
-  sunnyEl.hidden = !isSunny;
-  cloudyEl.hidden = isSunny;
+  sunnyEl.style.display = isSunny ? '' : 'none';
+  cloudyEl.style.display = isSunny ? 'none' : '';
 }
 
 function render() {
@@ -130,6 +141,16 @@ function render() {
 document.getElementById('tempToggle').addEventListener('click', () => {
   state.unit = state.unit === 'C' ? 'F' : 'C';
   render();
+});
+
+document.getElementById('locationSelect').addEventListener('change', (e) => {
+  state.location = e.target.value;
+  state.weather = null;
+  state.loadError = false;
+  state.lastFetched = null;
+  renderClock();
+  render();
+  fetchWeather();
 });
 
 renderClock();

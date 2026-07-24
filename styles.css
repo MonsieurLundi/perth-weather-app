@@ -65,6 +65,25 @@ body {
   font-weight: 600;
 }
 
+.location-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c491a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: 11px;
+  border: none;
+  margin: 0;
+  padding: 2px 16px 2px 0;
+  font: inherit;
+  font-weight: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.location-select:hover { color: var(--color-accent-800); }
+.location-select:focus-visible { outline: 2px solid var(--color-accent-700); outline-offset: 3px; border-radius: 4px; }
+
 .clock { padding: 18px 28px 0; }
 .time {
   font-family: var(--font-heading);

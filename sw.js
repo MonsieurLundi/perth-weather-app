@@ -1,4 +1,4 @@
-const CACHE = 'perth-weather-v1';
+const CACHE = 'perth-weather-v2';
 const APP_SHELL = [
   './',
   './index.html',
